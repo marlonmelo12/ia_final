@@ -1,36 +1,35 @@
 # Cada caminho tem um dono, que é chamado automaticamente para revisar.
-# SUBSTITUA os marcadores pelos usuários reais do GitHub de cada integrante.
-# INTEGRANTE_1 = Dados | 2 = Modelo do problema | 3 = Busca local | 4 = Interface | 5 = Qualidade
+# 1 = Dados (marlonmelo12) | 2 = Modelo do problema (ThiagoSales12) | 3 = Busca local (JosueAlexandre1) | 4 = Interface (liviacoelho810) | 5 = Qualidade (Nelson1Aguiar)
 
-*                                     @INTEGRANTE_5
+*                                     @Nelson1Aguiar
 
-/src/roteiro/dados.py                 @INTEGRANTE_1
-/scripts/baixar_dados.py              @INTEGRANTE_1
-/tests/test_dados.py                  @INTEGRANTE_1
-/DADOS.md                             @INTEGRANTE_1
-/data/pois.csv                        @INTEGRANTE_1
-/relatorio/secoes/01_dados.md         @INTEGRANTE_1
+/src/roteiro/dados.py                 @marlonmelo12
+/scripts/baixar_dados.py              @marlonmelo12
+/tests/test_dados.py                  @marlonmelo12
+/DADOS.md                             @marlonmelo12
+/data/pois.csv                        @marlonmelo12
+/relatorio/secoes/01_dados.md         @marlonmelo12
 
-/src/roteiro/problema.py              @INTEGRANTE_2
-/src/roteiro/vizinhanca.py            @INTEGRANTE_2
-/src/roteiro/guloso.py                @INTEGRANTE_2
-/data/cenarios.csv                    @INTEGRANTE_2
-/tests/test_problema.py               @INTEGRANTE_2
-/tests/test_vizinhanca.py             @INTEGRANTE_2
-/relatorio/secoes/02_modelo.md        @INTEGRANTE_2
+/src/roteiro/problema.py              @ThiagoSales12
+/src/roteiro/vizinhanca.py            @ThiagoSales12
+/src/roteiro/guloso.py                @ThiagoSales12
+/data/cenarios.csv                    @ThiagoSales12
+/tests/test_problema.py               @ThiagoSales12
+/tests/test_vizinhanca.py             @ThiagoSales12
+/relatorio/secoes/02_modelo.md        @ThiagoSales12
 
-/src/roteiro/subida_encosta.py        @INTEGRANTE_3
-/src/roteiro/tempera.py               @INTEGRANTE_3
-/scripts/experimentos.py              @INTEGRANTE_3
-/tests/test_metodos.py                @INTEGRANTE_3
-/resultados/                          @INTEGRANTE_3
-/relatorio/secoes/03_metodos_resultados.md @INTEGRANTE_3
+/src/roteiro/subida_encosta.py        @JosueAlexandre1
+/src/roteiro/tempera.py               @JosueAlexandre1
+/scripts/experimentos.py              @JosueAlexandre1
+/tests/test_metodos.py                @JosueAlexandre1
+/resultados/                          @JosueAlexandre1
+/relatorio/secoes/03_metodos_resultados.md @JosueAlexandre1
 
-/app/                                 @INTEGRANTE_4
-/src/roteiro/otimizar.py              @INTEGRANTE_4
-/tests/test_otimizar.py               @INTEGRANTE_4
-/relatorio/secoes/04_interface.md     @INTEGRANTE_4
-/relatorio/capturas/                  @INTEGRANTE_4
+/app/                                 @liviacoelho810
+/src/roteiro/otimizar.py              @liviacoelho810
+/tests/test_otimizar.py               @liviacoelho810
+/relatorio/secoes/04_interface.md     @liviacoelho810
+/relatorio/capturas/                  @liviacoelho810
 
 # Contrato compartilhado: mudanças precisam de todos
-/src/roteiro/contratos.py             @INTEGRANTE_1 @INTEGRANTE_2 @INTEGRANTE_3 @INTEGRANTE_4 @INTEGRANTE_5
+/src/roteiro/contratos.py             @marlonmelo12 @ThiagoSales12 @JosueAlexandre1 @liviacoelho810 @Nelson1Aguiar
