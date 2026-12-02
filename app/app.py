@@ -2,6 +2,8 @@
 
 Executar: streamlit run app/app.py
 """
+import json
+
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
@@ -12,6 +14,7 @@ from roteiro.contratos import (
     ATRIBUICAO_OSM,
     CATEGORIAS,
     COLUNAS_POIS,
+    COLUNAS_ROTEIRO,
     METODOS,
     PREFERENCIA_MAX,
     PREFERENCIA_MIN,
@@ -38,6 +41,12 @@ CORES_CATEGORIA = {
     "museum": [37, 99, 235, 220],
     "attraction": [217, 119, 6, 220],
     "park": [22, 163, 74, 220],
+}
+
+CORES_METODO = {
+    "guloso": [37, 99, 235, 220],
+    "subida_reinicios": [147, 51, 234, 220],
+    "tempera": [16, 185, 129, 220],
 }
 
 # Locais fictícios usados somente enquanto data/pois.csv (D3) não estiver disponível.
@@ -68,7 +77,7 @@ def carregar_locais() -> tuple[pd.DataFrame, bool]:
         return pd.DataFrame(POIS_DEMONSTRACAO, columns=COLUNAS_POIS), True
 
 
-def configurar_cenario_na_barra(pois_df: pd.DataFrame) -> tuple[Cenario, str, int | None, bool]:
+def configurar_cenario_na_barra(pois_df: pd.DataFrame) -> tuple[Cenario, str, int, bool]:
     """Renderiza os controles de entrada na barra lateral e devolve cenário, método, semente e modo de mapa."""
     st.sidebar.header("Configurar cenário")
 
@@ -115,23 +124,20 @@ def configurar_cenario_na_barra(pois_df: pd.DataFrame) -> tuple[Cenario, str, in
 
     st.sidebar.subheader("Método de otimização")
     metodo = st.sidebar.selectbox(
-        "Método",
+        "Método (aba Montar roteiro)",
         list(METODOS),
         format_func=lambda m: ROTULOS_METODO.get(m, m),
     )
-    semente = None
-    if metodo != "guloso":
-        semente = int(
-            st.sidebar.number_input(
-                "Semente aleatória",
-                min_value=0,
-                max_value=999999,
-                value=100,
-                step=1,
-            )
+    semente = int(
+        st.sidebar.number_input(
+            "Semente aleatória",
+            min_value=0,
+            max_value=999999,
+            value=100,
+            step=1,
+            help="Usada na subida de encosta, na têmpera simulada e na comparação dos métodos.",
         )
-    else:
-        st.sidebar.caption("A construção gulosa é determinística (não usa semente).")
+    )
 
     usar_fundo_mapa = st.sidebar.checkbox(
         "Fundo de mapa (requer internet)",
@@ -148,18 +154,76 @@ def configurar_cenario_na_barra(pois_df: pd.DataFrame) -> tuple[Cenario, str, in
     return cenario, metodo, semente, usar_fundo_mapa
 
 
-def construir_mapa(
+def roteiro_para_csv(
+    resultado: dict,
+    cenario: Cenario,
+    metodo: str,
+    semente: int | None,
+) -> bytes:
+    """Exporta o roteiro (COLUNAS_ROTEIRO) acompanhado das informações do cenário em CSV UTF-8."""
+    colunas_cenario = [
+        "metodo",
+        "semente",
+        "lat_partida",
+        "lon_partida",
+        "orcamento_min",
+        *[f"pref_{c}" for c in CATEGORIAS],
+    ]
+    colunas = COLUNAS_ROTEIRO + colunas_cenario
+    meta = {
+        "metodo": metodo,
+        "semente": "" if metodo == "guloso" or semente is None else semente,
+        "lat_partida": cenario.lat_partida,
+        "lon_partida": cenario.lon_partida,
+        "orcamento_min": cenario.orcamento_min,
+        **{f"pref_{c}": cenario.preferencias[c] for c in CATEGORIAS},
+    }
+    linhas = [{**{col: v[col] for col in COLUNAS_ROTEIRO}, **meta} for v in resultado["visitas"]]
+    df = pd.DataFrame(linhas, columns=colunas)
+    return df.to_csv(index=False).encode("utf-8-sig")
+
+
+def roteiro_para_json(
+    resultado: dict,
+    cenario: Cenario,
+    metodo: str,
+    semente: int | None,
+) -> bytes:
+    """Exporta cenário, resumo da execução e visitas em JSON formatado."""
+    payload = {
+        "cenario": {
+            "lat_partida": cenario.lat_partida,
+            "lon_partida": cenario.lon_partida,
+            "orcamento_min": cenario.orcamento_min,
+            "preferencias": dict(cenario.preferencias),
+        },
+        "metodo": metodo,
+        "semente": None if metodo == "guloso" else semente,
+        "resumo": {
+            "utilidade": resultado["utilidade"],
+            "tempo_total_min": resultado["tempo_total_min"],
+            "retorno_min": resultado["retorno_min"],
+            "viavel": resultado["viavel"],
+            "avaliacoes": resultado["avaliacoes"],
+            "tempo_execucao_s": resultado["tempo_execucao_s"],
+            "explicacao": resultado["explicacao"],
+        },
+        "visitas": resultado["visitas"],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def _camadas_base_mapa(
     pois_df: pd.DataFrame,
     cenario: Cenario,
-    visitas: list[dict],
-    usar_fundo: bool,
-) -> pdk.Deck:
-    """Monta o mapa pydeck com ponto de partida, POIs e linha do trajeto (ida + retorno)."""
+    ordem_por_id: dict | None = None,
+) -> tuple[list[pdk.Layer], dict[str, tuple[float, float]]]:
+    """Cria camadas base de POIs e ponto de partida para uso no pydeck."""
     coords_por_id = {
         row["osm_id"]: (float(row["lon"]), float(row["lat"]))
         for _, row in pois_df.iterrows()
     }
-    ordem_por_id = {v["osm_id"]: v["ordem"] for v in visitas}
+    ordem_por_id = ordem_por_id or {}
 
     pontos_pois = []
     for _, row in pois_df.iterrows():
@@ -211,13 +275,29 @@ def construir_mapa(
             pickable=True,
         ),
     ]
+    return camadas, coords_por_id
+
+
+def _caminho_fechado(cenario: Cenario, visitas: list[dict], coords_por_id: dict) -> list[list[float]]:
+    return (
+        [[cenario.lon_partida, cenario.lat_partida]]
+        + [list(coords_por_id[v["osm_id"]]) for v in visitas if v["osm_id"] in coords_por_id]
+        + [[cenario.lon_partida, cenario.lat_partida]]
+    )
+
+
+def construir_mapa(
+    pois_df: pd.DataFrame,
+    cenario: Cenario,
+    visitas: list[dict],
+    usar_fundo: bool,
+) -> pdk.Deck:
+    """Monta o mapa pydeck com ponto de partida, POIs e linha do trajeto (ida + retorno)."""
+    ordem_por_id = {v["osm_id"]: v["ordem"] for v in visitas}
+    camadas, coords_por_id = _camadas_base_mapa(pois_df, cenario, ordem_por_id)
 
     if visitas:
-        caminho = (
-            [[cenario.lon_partida, cenario.lat_partida]]
-            + [list(coords_por_id[v["osm_id"]]) for v in visitas if v["osm_id"] in coords_por_id]
-            + [[cenario.lon_partida, cenario.lat_partida]]
-        )
+        caminho = _caminho_fechado(cenario, visitas, coords_por_id)
         camadas.insert(
             0,
             pdk.Layer(
@@ -244,13 +324,94 @@ def construir_mapa(
     )
 
 
+def construir_mapa_comparacao(
+    pois_df: pd.DataFrame,
+    cenario: Cenario,
+    resultados_por_metodo: dict[str, dict],
+    usar_fundo: bool,
+) -> pdk.Deck:
+    """Exibe os roteiros de todos os métodos executados no mesmo mapa com cores distintas."""
+    visitados_geral: dict[str, int] = {}
+    for res in resultados_por_metodo.values():
+        for v in res["visitas"]:
+            visitados_geral.setdefault(v["osm_id"], v["ordem"])
+
+    camadas, coords_por_id = _camadas_base_mapa(pois_df, cenario, visitados_geral)
+
+    caminhos = []
+    for metodo, res in resultados_por_metodo.items():
+        if not res["visitas"]:
+            continue
+        caminhos.append(
+            {
+                "path": _caminho_fechado(cenario, res["visitas"], coords_por_id),
+                "cor": CORES_METODO.get(metodo, [37, 99, 235, 220]),
+                "titulo": ROTULOS_METODO.get(metodo, metodo),
+                "detalhe": f"Utilidade {res['utilidade']:.0f} · {res['tempo_total_min']:.1f} min",
+            }
+        )
+
+    if caminhos:
+        camadas.insert(
+            0,
+            pdk.Layer(
+                "PathLayer",
+                data=caminhos,
+                get_path="path",
+                get_color="cor",
+                width_min_pixels=3,
+                pickable=True,
+            ),
+        )
+
+    view_state = pdk.ViewState(
+        latitude=cenario.lat_partida,
+        longitude=cenario.lon_partida,
+        zoom=13.5,
+        pitch=0,
+    )
+    return pdk.Deck(
+        layers=camadas,
+        initial_view_state=view_state,
+        map_style="light" if usar_fundo else None,
+        tooltip={"html": "<b>{titulo}</b><br/>{detalhe}"},
+    )
+
+
+def renderizar_botoes_exportacao(
+    resultado: dict,
+    cenario: Cenario,
+    metodo: str,
+    semente: int | None,
+    prefixo_chave: str,
+) -> None:
+    """Renderiza botões de download em CSV (COLUNAS_ROTEIRO + cenário) e JSON (I5)."""
+    col_csv, col_json = st.columns(2)
+    col_csv.download_button(
+        label="Exportar CSV (COLUNAS_ROTEIRO)",
+        data=roteiro_para_csv(resultado, cenario, metodo, semente),
+        file_name=f"roteiro_{metodo}.csv",
+        mime="text/csv",
+        key=f"{prefixo_chave}_csv",
+    )
+    col_json.download_button(
+        label="Exportar JSON (roteiro + cenário)",
+        data=roteiro_para_json(resultado, cenario, metodo, semente),
+        file_name=f"roteiro_{metodo}.json",
+        mime="application/json",
+        key=f"{prefixo_chave}_json",
+    )
+
+
 def renderizar_resultado(
     resultado: dict,
     cenario: Cenario,
+    metodo: str,
+    semente: int | None,
     pois_df: pd.DataFrame,
     usar_fundo: bool,
 ) -> None:
-    """Exibe métricas, explicação, sequência de visitas e mapa do roteiro."""
+    """Exibe métricas, explicação, sequência de visitas, exportação e mapa do roteiro."""
     visitas = resultado["visitas"]
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Visitas", len(visitas))
@@ -290,10 +451,159 @@ def renderizar_resultado(
         else:
             st.info("Nenhuma visita coube no orçamento informado.")
 
+        st.subheader("Exportar roteiro")
+        renderizar_botoes_exportacao(resultado, cenario, metodo, semente, prefixo_chave="aba_roteiro")
+
     with col_mapa:
         st.subheader("Mapa do trajeto")
         st.pydeck_chart(construir_mapa(pois_df, cenario, visitas, usar_fundo), width="stretch")
         st.caption("Vermelho: partida/retorno · Azul: museus · Âmbar: atrações · Verde: parques · Cinza: não visitados.")
+
+
+def resumir_vencedor(resultados_por_metodo: dict[str, dict]) -> tuple[str | None, str]:
+    """Determina qual método venceu (entre os viáveis executados) e por quanto."""
+    viaveis = [
+        (metodo, res)
+        for metodo, res in resultados_por_metodo.items()
+        if res["viavel"] and res["visitas"]
+    ]
+    if not viaveis:
+        if resultados_por_metodo:
+            primeiro = next(iter(resultados_por_metodo.values()))
+            return None, primeiro["explicacao"]
+        return None, "Nenhum método executado produziu roteiro viável."
+
+    ordenados = sorted(
+        viaveis,
+        key=lambda item: (-item[1]["utilidade"], item[1]["tempo_total_min"], item[1]["avaliacoes"]),
+    )
+    vencedor, res_v = ordenados[0]
+    nome_v = ROTULOS_METODO.get(vencedor, vencedor)
+
+    if len(ordenados) == 1:
+        return vencedor, (
+            f"Único método executado com solução: **{nome_v}** "
+            f"(utilidade {res_v['utilidade']:.0f}, {res_v['tempo_total_min']:.1f} min)."
+        )
+
+    segundo, res_s = ordenados[1]
+    nome_s = ROTULOS_METODO.get(segundo, segundo)
+    diff_util = res_v["utilidade"] - res_s["utilidade"]
+    if diff_util > 1e-9:
+        return vencedor, (
+            f"Vencedor: **{nome_v}** com utilidade **{res_v['utilidade']:.0f}** "
+            f"(**+{diff_util:.0f}** ponto(s) sobre {nome_s}, que obteve {res_s['utilidade']:.0f})."
+        )
+
+    diff_tempo = res_s["tempo_total_min"] - res_v["tempo_total_min"]
+    return vencedor, (
+        f"Empate em utilidade máxima (**{res_v['utilidade']:.0f}**) entre **{nome_v}** e **{nome_s}**; "
+        f"{nome_v} completou em {res_v['tempo_total_min']:.1f} min "
+        f"({diff_tempo:.1f} min mais rápido que {nome_s})."
+    )
+
+
+def renderizar_aba_comparacao(
+    cenario: Cenario,
+    semente: int,
+    pois_df: pd.DataFrame,
+    usar_fundo: bool,
+) -> None:
+    """Renderiza a aba de comparação dos três métodos no mesmo cenário (I4)."""
+    if st.button("Comparar os 3 métodos", type="primary"):
+        executados: dict[str, dict] = {}
+        pendentes: list[str] = []
+        erro_entrada = None
+
+        for metodo in METODOS:
+            try:
+                executados[metodo] = otimizar(
+                    cenario,
+                    metodo,
+                    semente=None if metodo == "guloso" else semente,
+                    pois=pois_df,
+                )
+            except EntradaInvalida as exc:
+                erro_entrada = str(exc)
+                break
+            except NotImplementedError:
+                pendentes.append(metodo)
+
+        if erro_entrada is not None:
+            st.session_state.pop("ultima_comparacao", None)
+            st.error(erro_entrada)
+        else:
+            st.session_state["ultima_comparacao"] = (executados, pendentes, cenario, semente)
+
+    if "ultima_comparacao" not in st.session_state:
+        st.info("Configure o cenário na barra lateral e clique em **Comparar os 3 métodos**.")
+        return
+
+    executados, pendentes, cen_salvo, sem_salva = st.session_state["ultima_comparacao"]
+    if pendentes:
+        nomes_pend = ", ".join(ROTULOS_METODO.get(m, m) for m in pendentes)
+        st.warning(f"Método(s) ainda em integração no repositório: {nomes_pend}.")
+
+    vencedor, resumo = resumir_vencedor(executados)
+    if vencedor is not None:
+        st.success(resumo)
+    else:
+        st.warning(resumo)
+
+    linhas = []
+    for metodo in METODOS:
+        if metodo in executados:
+            res = executados[metodo]
+            linhas.append(
+                {
+                    "Método": ROTULOS_METODO.get(metodo, metodo),
+                    "Status": "Concluído",
+                    "Visitas": len(res["visitas"]),
+                    "Utilidade": round(res["utilidade"], 1),
+                    "Tempo total (min)": round(res["tempo_total_min"], 1),
+                    "Retorno (min)": round(res["retorno_min"], 1),
+                    "Viável": "Sim" if res["viavel"] else "Não",
+                    "Avaliações": res["avaliacoes"],
+                    "Execução (ms)": round(res["tempo_execucao_s"] * 1000, 2),
+                }
+            )
+        else:
+            linhas.append(
+                {
+                    "Método": ROTULOS_METODO.get(metodo, metodo),
+                    "Status": "Pendente",
+                    "Visitas": 0,
+                    "Utilidade": None,
+                    "Tempo total (min)": None,
+                    "Retorno (min)": None,
+                    "Viável": "—",
+                    "Avaliações": None,
+                    "Execução (ms)": None,
+                }
+            )
+
+    st.subheader("Tabela comparativa")
+    st.dataframe(pd.DataFrame(linhas), hide_index=True, width="stretch")
+
+    st.subheader("Roteiros no mapa")
+    st.pydeck_chart(
+        construir_mapa_comparacao(pois_df, cen_salvo, executados, usar_fundo),
+        width="stretch",
+    )
+    st.caption(
+        "Trajetos — Azul: Construção gulosa · Roxo: Subida de encosta · Esmeralda: Têmpera simulada · "
+        "Ponto vermelho: partida/retorno."
+    )
+
+    if vencedor is not None:
+        st.subheader(f"Exportar melhor roteiro ({ROTULOS_METODO.get(vencedor, vencedor)})")
+        renderizar_botoes_exportacao(
+            executados[vencedor],
+            cen_salvo,
+            vencedor,
+            sem_salva,
+            prefixo_chave="aba_comparar",
+        )
 
 
 def main() -> None:
@@ -323,10 +633,10 @@ def main() -> None:
                 resultado = otimizar(
                     cenario,
                     metodo,
-                    semente=semente,
+                    semente=None if metodo == "guloso" else semente,
                     pois=pois_df,
                 )
-                st.session_state["ultimo_roteiro"] = (resultado, cenario)
+                st.session_state["ultimo_roteiro"] = (resultado, cenario, metodo, semente)
             except EntradaInvalida as exc:
                 st.session_state.pop("ultimo_roteiro", None)
                 st.error(str(exc))
@@ -337,14 +647,14 @@ def main() -> None:
                 )
 
         if "ultimo_roteiro" in st.session_state:
-            resultado_salvo, cenario_salvo = st.session_state["ultimo_roteiro"]
-            renderizar_resultado(resultado_salvo, cenario_salvo, pois_df, usar_fundo)
+            res_salvo, cen_salvo, met_salvo, sem_salva = st.session_state["ultimo_roteiro"]
+            renderizar_resultado(res_salvo, cen_salvo, met_salvo, sem_salva, pois_df, usar_fundo)
         else:
             st.subheader("Mapa dos pontos disponíveis")
             st.pydeck_chart(construir_mapa(pois_df, cenario, [], usar_fundo), width="stretch")
 
     with aba_comparar:
-        st.info("I4/I5: comparação dos três métodos no mesmo cenário e exportação em CSV/JSON.")
+        renderizar_aba_comparacao(cenario, semente, pois_df, usar_fundo)
 
     with aba_historico:
         st.info("I6: histórico de execuções registradas em SQLite (`persistencia.py`).")
