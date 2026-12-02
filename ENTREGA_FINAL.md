@@ -11,8 +11,8 @@ indicada existir no repositório, no commit da tag `entrega-05-12-2026`.
 | Repositório | https://github.com/marlonmelo12/ia_final |
 | Commit avaliado | _(hash)_ |
 | Tag | `entrega-05-12-2026` (criada no commit acima e **nunca movida**) |
-| Acesso do professor | Leitura concedida em: _(data)_ |
-| Integrantes / matrículas | _(5 nomes e matrículas)_ |
+| Acesso do professor | Repositório público em 02/12/2026. Identidade GitHub do professor e confirmação de recebimento pendentes. |
+| Integrantes / matrículas | Os cinco nomes e matrículas foram conferidos por Nelson em 02/12/2026 e constam no [README](README.md#roteiros-turísticos-em-fortaleza). |
 | Envio | Até 04/12/2026, 23h59 (Fortaleza) · Apresentação: 05/12/2026 |
 
 ## 2. Produto: o sistema
@@ -74,7 +74,7 @@ Os casos A1 a A4 são exigidos literalmente pelo enunciado.
   ```
 - [ ] `DADOS.md` com o nome da base, o responsável, a consulta OSMnx, a data de acesso, a licença ODbL e a atribuição, os arquivos usados, o **SHA-256** do bruto e do CSV, as contagens antes e depois do tratamento, o dicionário de atributos e o procedimento do recorte.
 - [ ] `USO_DE_FERRAMENTAS.md` com as bibliotecas, os trechos externos e o uso de IA generativa (inclusive o Claude), dizendo onde e como a equipe verificou o que foi gerado.
-- [ ] `requirements.txt` com as versões fixadas.
+- [x] `requirements.txt` com as versões diretas fixadas e testadas em Python 3.11.
 - [ ] `data/pois.csv` e `data/cenarios.csv` versionados, para a demonstração sem internet.
 - [ ] Relatório técnico de **5 a 8 páginas** em `relatorio/`, com problema, dados, representação, algoritmos, arquitetura, protocolo, métricas, resultados, limitações, conclusão, referências (Russell e Norvig, busca local e otimização) e **contribuições individuais**.
 - [ ] Slides da apresentação.
@@ -101,3 +101,19 @@ A demonstração roda **offline**, com `data/pois.csv` já versionado.
 - [ ] Os 5 integrantes sabem localizar no código e explicar a função objetivo, a vizinhança, o guloso, a subida de encosta, a têmpera e a interface.
 - [ ] Tag `entrega-05-12-2026` criada e enviada (`git tag entrega-05-12-2026 && git push origin entrega-05-12-2026`).
 - [ ] Link, commit, nomes e matrículas enviados ao professor.
+
+## Conferência de 02/12/2026 — Nelson
+
+| Item | Evidência e pendência de aceite |
+|---|---|
+| Q1 | A API do GitHub informa main protegida e repositório público. O PR #12, aprovado por Lívia, integrou os cinco usuários reais à main em 02/12 (4e6c940). A consulta de colaboradores retornou Marlon (admin), Nelson, Thiago e Lívia (escrita). Acesso de escrita de Josué precisa de confirmação do administrador. |
+| Q2 | O contrato está integrado na main desde o PR #3. A consulta às revisões desse PR não retornou aprovações formais. Cabe à equipe confirmar o aceite pelos cinco. |
+| Q3–Q5 | Em 02/12, o CI do PR #15 passou no Ubuntu com Python 3.11, incluindo abertura do app ([execução](https://github.com/marlonmelo12/ia_final/actions/runs/46958985121)). O PR #15 inclui histórico SQLite, exemplo exportado e testes. A5 aguarda B5, as buscas e I3. A1/A2 têm evidência para a vizinhança e o guloso. A3/A8 têm testes do núcleo e aguardam capturas da interface. A4 tem testes com locais fictícios. A6/A7 aguardam os métodos. A9/A10 têm testes no PR #13. |
+| Q6–Q8 | README, registro de ferramentas, relatório em revisão e apresentação estão preparados. Completar a reprodução do produto em outro computador, recolher declarações individuais, seções finais e resultados. As notas dos slides distribuem 15 min de apresentação e 5 min de perguntas. O ensaio cronometrado depende da equipe. |
+| Q9 | A tag identifica apenas o commit final conferido. No fechamento, anotar o hash, confrontar CSVs, PDF e slides, criar a tag no commit avaliado e registrar o envio ao professor. |
+
+Roteiro para a conferência final: instalar conforme o README em um clone limpo, executar os testes e verificar os motivos de todos os casos pulados. Na interface, montar um roteiro, modificar as preferências, comparar métodos, exportar, verificar a ausência de repetições e a volta à partida. Em seguida, consultar o histórico, reiniciar o aplicativo e conferir se as entradas e as visitas persistem no JSON exportado. A equipe deve anexar o resultado dessa conferência ao commit que será entregue.
+
+### Revisão da interface (PR #14)
+
+Verificação de 02/12 em uma cópia isolada de 7383b94 com os dados de e0ddc35. A execução do guloso e a comparação parcial abriram sem exceção. Em app/app.py, roteiro_para_csv cria uma linha por visita e repete os metadados do cenário em cada linha. Quando o orçamento é insuficiente, o CSV fica apenas com os cabeçalhos e perde o cenário exigido por I5. O JSON preserva o cenário. Em resumir_vencedor, um empate em utilidade e tempo pode produzir a mensagem “0,0 min mais rápido” mesmo quando apenas o número de avaliações desempata. Esses dois casos devem ser conferidos na revisão da interface.
