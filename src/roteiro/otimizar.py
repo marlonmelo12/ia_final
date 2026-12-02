@@ -123,16 +123,16 @@ def _diagnosticar_orcamento(avaliador: Avaliador) -> dict | None:
     }
 
 
-def _executar_metodo(avaliador: Avaliador, metodo: str, semente: int | None, limite: int) -> list:
+def _executar_metodo(avaliador: Avaliador, metodo: str, semente: int | None, limite: int) -> tuple[list, list]:
     if metodo == "guloso":
-        return guloso.construir(avaliador)
+        return guloso.construir(avaliador), []
 
     rng = random.Random(semente)
     if metodo == "subida_reinicios":
         resultado = subida_encosta.subida_com_reinicios(avaliador, rng, limite, **PARAMS_SUBIDA)
     else:
         resultado = tempera.tempera_simulada(avaliador, rng, limite, **PARAMS_TEMPERA)
-    return resultado[0] if isinstance(resultado, tuple) else resultado
+    return resultado if isinstance(resultado, tuple) else (resultado, [])
 
 
 def _montar_visitas(avaliador: Avaliador, roteiro: list) -> tuple[list[dict], float]:
@@ -191,6 +191,8 @@ def otimizar(
     semente: int | None = None,
     max_avaliacoes: int | None = None,
     pois=None,
+    *,
+    incluir_historico: bool = False,
 ) -> dict:
     """Valida a entrada (EntradaInvalida com mensagem clara), roda o método e devolve:
 
@@ -217,12 +219,13 @@ def otimizar(
             "retorno_min": 0.0,
             "viavel": True,
             "avaliacoes": 0,
+            **({"historico": []} if incluir_historico else {}),
             "tempo_execucao_s": time.perf_counter() - inicio,
             "explicacao": diagnostico["mensagem"],
         }
 
     avaliador.zerar_contador()
-    roteiro = _executar_metodo(avaliador, metodo, semente, limite)
+    roteiro, historico = _executar_metodo(avaliador, metodo, semente, limite)
     duracao_s = time.perf_counter() - inicio
 
     visitas, retorno_min = _montar_visitas(avaliador, roteiro)
@@ -238,6 +241,7 @@ def otimizar(
         "retorno_min": retorno_min,
         "viavel": viavel,
         "avaliacoes": avaliador.avaliacoes,
+        **({"historico": historico} if incluir_historico else {}),
         "tempo_execucao_s": duracao_s,
         "explicacao": _montar_explicacao(
             metodo,

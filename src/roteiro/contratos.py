@@ -38,9 +38,9 @@ N_CENARIOS = 10
 MAX_AVALIACOES = 5000         # mesmo orçamento de avaliações da função objetivo para HC e SA
 METODOS = ("guloso", "subida_reinicios", "tempera")
 
-# Parâmetros declarados (valores iniciais; congelar até 01/12, decisão 6 do PLANEJAMENTO.md)
-PARAMS_SUBIDA = {"n_reinicios": 20, "vizinhos_por_passo": 50}
-PARAMS_TEMPERA = {"t_inicial": 2.0, "resfriamento": 0.995, "t_minima": 1e-3}
+# Parâmetros selecionados com as sementes 100 a 104 (resultados/ajuste.csv).
+PARAMS_SUBIDA = {"n_reinicios": 60, "vizinhos_por_passo": 15}
+PARAMS_TEMPERA = {"t_inicial": 4.0, "resfriamento": 0.998, "t_minima": 1e-3}
 
 # --- Esquemas dos arquivos ------------------------------------------------
 # pois.csv: um local por linha, já selecionado e com ponto representativo

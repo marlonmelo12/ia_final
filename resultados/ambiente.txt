@@ -1,0 +1,10 @@
+Python 3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]
+Windows-11-10.0.26300-SP0
+AMD64
+Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+numpy 2.2.6
+pandas 2.2.3
+matplotlib 3.11.2
+Limite de avaliações: 5000
+Subida de encosta: {'n_reinicios': 60, 'vizinhos_por_passo': 15}
+Têmpera simulada: {'t_inicial': 4.0, 'resfriamento': 0.998, 't_minima': 0.001}

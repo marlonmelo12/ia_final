@@ -1,9 +1,21 @@
-"""Têmpera simulada (B2).
+﻿"""Têmpera simulada com critério de aceitação de Metropolis."""
 
-Dono: Integrante 3. Ver BACKLOG.md.
-"""
+from math import exp
+
+from roteiro.busca_local import BuscaLocal
+from roteiro.vizinhanca import vizinho_aleatorio
 
 
 def tempera_simulada(avaliador, rng, max_avaliacoes: int, t_inicial: float, resfriamento: float, t_minima: float):
-    """Devolve a melhor solução VIÁVEL encontrada (não a última) e o histórico da utilidade."""
-    raise NotImplementedError
+    """Retorna o melhor roteiro viável e a melhor utilidade após cada avaliação."""
+    busca = BuscaLocal(avaliador, max_avaliacoes)
+    atual, utilidade, _ = busca.inicial(rng)
+    temperatura = t_inicial
+    while busca.locais and busca.tem_orcamento and temperatura >= t_minima:
+        vizinho = vizinho_aleatorio(atual, busca.locais, rng)
+        ganho, _, viavel = busca.avaliar(vizinho)
+        delta = ganho - utilidade
+        if viavel and (delta >= 0 or rng.random() < exp(delta / temperatura)):
+            atual, utilidade = vizinho, ganho
+        temperatura *= resfriamento
+    return busca.melhor, busca.historico

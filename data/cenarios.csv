@@ -1,0 +1,11 @@
+﻿cenario,descricao,lat_partida,lon_partida,orcamento_min,pref_museum,pref_attraction,pref_park
+C01,Museu do Ceará — museus,-3.7264365,-38.5265833,120,5,2,1
+C02,Passeio Público — parques,-3.72263655,-38.52630379,120,1,2,5
+C03,Píer Ideal — atrações,-3.7219927,-38.50455746,120,2,5,1
+C04,Praça José Bonifácio — equilibrado,-3.73560165,-38.52942919,120,3,3,3
+C05,Museu Ferroviário — museus,-3.7217038,-38.5305042,180,5,2,1
+C06,Parque Pajeú — parques,-3.73143545,-38.52265621,180,1,2,5
+C07,Ponte dos Pescadores — atrações,-3.7176851,-38.5115409,180,2,5,1
+C08,Museu de Arte Contemporânea — museus,-3.7226313,-38.5202912,240,5,2,1
+C09,Praça da Bandeira — parques,-3.7328115,-38.53196857,240,1,2,5
+C10,Forte Schoonenborch — equilibrado,-3.7227363,-38.5246786,240,3,3,3
