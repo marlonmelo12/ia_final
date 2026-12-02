@@ -1,16 +1,24 @@
 # Uso de ferramentas
 
-> Dono: Integrante 5 (item Q7). Cada integrante declara o próprio uso.
+| Uso | Biblioteca ou ferramenta |
+|---|---|
+| Consulta e tratamento de pontos do OpenStreetMap | OSMnx, GeoPandas, Shapely e pandas no módulo de dados do PR #13 |
+| Cálculo e representação | Python (`math`, `random`, `dataclasses`). O avaliador, os movimentos e o guloso são implementações do projeto. Os testes da vizinhança também usam NumPy. |
+| Interface e visualização | Streamlit e pydeck no PR #14. Matplotlib gera os gráficos do experimento. |
+| Histórico | `sqlite3` e `json` da biblioteca padrão do Python |
+| Verificação | pytest, Streamlit AppTest e GitHub Actions |
+| Preparação do relatório e dos slides desta revisão | ReportLab e python-pptx como ferramentas editoriais. A aplicação dispensa essas duas bibliotecas. |
 
-## Bibliotecas
+O registro inicial atribui ao Claude Code o apoio ao planejamento, backlog, estrutura inicial e migração da Questão 6 para a 2, com revisão da equipe. A autoria individual dessa declaração não consta no histórico.
 
-OSMnx é usado **só para obter os pontos de interesse**. Subida de encosta, têmpera simulada, vizinhança,
-guloso e função objetivo são implementados pela equipe, sem bibliotecas de otimização.
+| Integrante | IA generativa e trechos externos | Verificação registrada |
+|---|---|---|
+| Nelson Aguiar Sales | Usou Codex para analisar o repositório, preparar a persistência, testes, documentação e material de apresentação. | Testes com banco temporário, releitura do JSON, execução da interface com AppTest e conferência dos artefatos. |
+| Marlon Melo Moura | Declaração individual pendente | — |
+| Thiago Sales Macedo | Declaração individual pendente | — |
+| Josué Alexandre de Araújo | Usou Codex na implementação das buscas locais, cenários, testes, experimentos e materiais de apresentação. | Testes automatizados e conferência dos CSVs e gráficos gerados. |
+| Lívia Coelho Muniz | Declaração individual pendente | — |
 
-## Trechos de código externos
+## Trechos externos
 
-## Ferramentas de IA generativa
-| Integrante | Ferramenta | Para quê | Como verificamos |
-|---|---|---|---|
-| | Claude Code | Planejamento, backlog, estrutura inicial do repositório e migração da Questão 6 para a Questão 2 | Revisão da equipe |
-| 3 | Codex | Implementação das buscas locais, cenários, testes, experimentos e materiais de apresentação | Testes automatizados e conferência dos CSVs e gráficos gerados |
+O repositório não identifica trechos externos específicos. Cada autor deve identificar arquivo, origem, licença e adaptação quando aplicável, ou confirmar ausência de trechos copiados. Os registros pendentes não constituem uma declaração de ausência de uso.

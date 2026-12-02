@@ -204,3 +204,77 @@ def test_desempacota_retorno_tupla_dos_metodos_estocasticos(monkeypatch, metodo,
     assert [v["osm_id"] for v in res["visitas"]] == ["node/1"]
     assert res["avaliacoes"] == 1
     assert res["viavel"] is True
+
+
+def _carregar_modulo_app():
+    import importlib.util
+    from roteiro import contratos
+
+    pytest.importorskip("pandas")
+    pytest.importorskip("pydeck")
+    pytest.importorskip("streamlit")
+
+    spec = importlib.util.spec_from_file_location("app_streamlit_test", contratos.RAIZ / "app" / "app.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def test_i5_csv_roteiro_vazio_preserva_cenario():
+    import io
+    import pandas as pd
+
+    app_mod = _carregar_modulo_app()
+    cen = _cenario(orcamento=20.0, prefs=PREFS_MUSEUS)
+    res_vazio = otimizar(cen, "guloso", pois=POIS_FICTICIOS)
+    assert res_vazio["visitas"] == []
+
+    csv_bytes = app_mod.roteiro_para_csv(res_vazio, cen, "tempera", semente=100)
+    df = pd.read_csv(io.BytesIO(csv_bytes), encoding="utf-8-sig")
+
+    assert len(df) == 1
+    assert list(df.columns)[: len(COLUNAS_ROTEIRO)] == COLUNAS_ROTEIRO
+    assert df.loc[0, "metodo"] == "tempera"
+    assert int(df.loc[0, "semente"]) == 100
+    assert df.loc[0, "lat_partida"] == pytest.approx(cen.lat_partida)
+    assert df.loc[0, "lon_partida"] == pytest.approx(cen.lon_partida)
+    assert df.loc[0, "orcamento_min"] == pytest.approx(20.0)
+    assert int(df.loc[0, "pref_museum"]) == PREFS_MUSEUS["museum"]
+    assert int(df.loc[0, "pref_attraction"]) == PREFS_MUSEUS["attraction"]
+    assert int(df.loc[0, "pref_park"]) == PREFS_MUSEUS["park"]
+
+
+def test_i4_resumir_vencedor_desempate_por_avaliacoes():
+    app_mod = _carregar_modulo_app()
+    base = {"visitas": [{"osm_id": "node/1"}], "utilidade": 10.0, "tempo_total_min": 80.5, "viavel": True}
+    resultados = {
+        "guloso": {**base, "avaliacoes": 15},
+        "subida_reinicios": {**base, "avaliacoes": 500},
+        "tempera": {**base, "avaliacoes": 120},
+    }
+
+    vencedor, resumo = app_mod.resumir_vencedor(resultados)
+    assert vencedor == "guloso"
+    assert "mais rápido" not in resumo
+    assert "avaliações" in resumo
+    assert "15" in resumo and "120" in resumo
+
+
+def test_i4_resumir_vencedor_empate_completo():
+    app_mod = _carregar_modulo_app()
+    base = {
+        "visitas": [{"osm_id": "node/1"}],
+        "utilidade": 12.0,
+        "tempo_total_min": 95.0,
+        "avaliacoes": 200,
+        "viavel": True,
+    }
+    resultados = {
+        "subida_reinicios": dict(base),
+        "tempera": dict(base),
+    }
+
+    vencedor, resumo = app_mod.resumir_vencedor(resultados)
+    assert vencedor == "subida_reinicios"
+    assert "Empate completo" in resumo
+    assert "12" in resumo and "95.0 min" in resumo and "200" in resumo

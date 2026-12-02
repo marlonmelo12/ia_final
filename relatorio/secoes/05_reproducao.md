@@ -1,3 +1,15 @@
 # Reprodução, verificações e conclusão
 
-<!-- Autoria: Integrante 5 -->
+A verificação local de 02/12/2026 usou Windows e Python 3.11.16. Em um ambiente virtual isolado foram instaladas as versões diretas registradas em requirements.txt e o pacote roteiro em modo editável. O pytest contou 82 testes aprovados e cinco pulados. Dois são os espaços reservados dos módulos de dados e busca na main. Os outros três correspondem aos métodos do caso A5, que aguardam o script B5. O teste de A5 foi preparado para comparar as visitas da tela Streamlit com a resposta do otimizador chamado pelo lote, usando uma instância pequena e semente 100 nos métodos estocásticos.
+
+O teste de Q3 abre um SQLite temporário, grava dois resultados calculados por otimizar(), relê o histórico em ordem decrescente de ID e compara o JSON exportado com os dados lidos. A primeira execução produz uma visita. A segunda tem orçamento insuficiente e preserva a explicação no histórico. O arquivo historico_exemplo.json também ilustra os dois casos com um museu fictício no ponto de partida. Aos 60 minutos disponíveis, a visita consome 30 minutos e rende cinco pontos. Aos 20, faltam dez minutos até para a menor visita possível.
+
+Em uma cópia isolada da tela do PR #14 (7383b94) com o carregador e os dados do PR #13 (e0ddc35), o AppTest acionou “Montar roteiro” com a configuração inicial. Com 180 minutos e preferência 3 em todas as categorias, o guloso escolheu cinco visitas, totalizou 15 pontos e retornou em 170,83 minutos desde a partida. Na comparação, a tela identificou subida e têmpera como pendentes. Esse exemplo verifica a ligação entre entrada, resposta e interface. A classificação entre algoritmos depende dos dez cenários e das cinco sementes finais.
+
+Em 02/12/2026, o GitHub Actions repetiu a instalação em Ubuntu com Python 3.11 e abriu a interface do commit 644a5e2 (execução 46958985121). A reprodução completa exige integrar os dados, o experimento, a tela e o histórico, executar o roteiro do README em outro computador e registrar versão, data e responsável. A evidência atual sustenta a avaliação de viabilidade do guloso e a conservação dos resultados no banco. Distância geodésica, velocidade constante, visita fixa e preferência por categoria limitam a interpretação turística do resultado.
+
+## Verificação de Q5 após a correção da interface
+
+Em 02/12/2026, a interface corrigida (e324280, PR #14) e a persistência (PRs #15 e #16) entraram na main. Em uma cópia isolada, essas entregas foram testadas com o código e os dados do PR #17 de Josué (3b8ad23). A suíte conjunta passou com 98 testes e nenhum caso pulado.
+
+O teste A5 executou o script real, direcionando os CSVs e gráficos para uma pasta temporária e substituindo as sementes experimentais por 100. No cenário C07, o teste configurou a mesma partida, orçamento e preferências na tela e acionou o botão Montar roteiro para cada método. O guloso, a subida com reinícios e a têmpera reproduziram os identificadores na mesma ordem do CSV, a utilidade e o tempo total. O teste também conferiu os nomes na tabela visível. Os arquivos do experimento final permaneceram separados dessa verificação.
