@@ -1,19 +1,29 @@
-"""Sanidade dos contratos compartilhados. Dono: Integrante 5."""
+"""Sanidade do contrato que os cinco módulos compartilham."""
 from roteiro import contratos as c
 
 
 def test_parametros_do_enunciado():
-    assert c.DURACAO_VISITA_MIN == 30
-    assert c.VELOCIDADE_KMH == 4
+    assert (c.DURACAO_VISITA_MIN, c.VELOCIDADE_KMH, c.N_LOCAIS) == (30, 4, 20)
     assert c.ORCAMENTOS_MIN == (120, 180, 240)
-    assert c.N_LOCAIS == 20
-    assert len(c.SEMENTES_EXPERIMENTO) >= 5
+    assert (c.PREFERENCIA_MIN, c.PREFERENCIA_MAX) == (1, 5)
 
 
-def test_sementes_de_ajuste_separadas_do_experimento():
-    assert not set(c.SEMENTES_AJUSTE) & set(c.SEMENTES_EXPERIMENTO)
+def test_protocolo_experimental():
+    assert c.SEMENTES_EXPERIMENTO == tuple(range(5))
+    assert c.SEMENTES_AJUSTE == tuple(range(100, 105))
+    assert c.N_CENARIOS == 10
+    assert c.MAX_AVALIACOES > 0
+    assert c.METODOS == ("guloso", "subida_reinicios", "tempera")
 
 
-def test_uma_preferencia_por_categoria():
-    for cat in c.CATEGORIAS:
-        assert f"pref_{cat}" in c.COLUNAS_CENARIOS
+def test_colunas_compartilhadas():
+    assert c.CATEGORIAS == ("museum", "attraction", "park")
+    assert c.COLUNAS_POIS == ["osm_id", "nome", "categoria", "lat", "lon"]
+    assert c.COLUNAS_CENARIOS == [
+        "cenario", "descricao", "lat_partida", "lon_partida", "orcamento_min",
+        "pref_museum", "pref_attraction", "pref_park",
+    ]
+    assert c.COLUNAS_ROTEIRO == [
+        "ordem", "osm_id", "nome", "categoria", "preferencia",
+        "chegada_min", "saida_min", "deslocamento_min",
+    ]
