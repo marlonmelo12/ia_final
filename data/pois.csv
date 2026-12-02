@@ -1,0 +1,21 @@
+osm_id,nome,categoria,lat,lon
+way/1169920670,Museu do Ceará - Anexo Bode Ioiô,museum,-3.7280688499999997,-38.52819519383043
+way/24439905,Praça dos Leões,park,-3.7269296499999998,-38.52625953306999
+node/11184346747,Museu do Ceará,museum,-3.7264365,-38.5265833
+way/24419367,Parque Urbano da Liberdade,park,-3.73146235,-38.525837768019244
+way/434287222,Museu da Indústria,museum,-3.72344735,-38.52601366035948
+relation/8778624,Passeio Público,park,-3.72263655,-38.5263037943215
+way/243788981,Praça Coração de Jesus,park,-3.73251825,-38.52620885462447
+relation/8778623,Fortaleza de Nossa Senhora da Assunção,attraction,-3.72276185,-38.525034016701326
+node/3874529581,Forte Schoonenborch,attraction,-3.7227363,-38.5246786
+node/6303412726,Instituto do Ceará,museum,-3.7322725,-38.53036
+way/24439875,Praça Capistrano de Abreu,park,-3.72554665,-38.53334096238394
+relation/8796638,Parque Pajeú,park,-3.73143545,-38.5226562118537
+node/10650541922,Museu Ferroviário Estação João Felipe,museum,-3.7217038,-38.5305042
+way/361282718,Praça da Bandeira,park,-3.7328115,-38.53196857368421
+way/361282720,Praça José Bonifácio,park,-3.73560165,-38.52942919467342
+node/11014197465,Museu de Arte Contemporânea do Ceará,museum,-3.7226313,-38.5202912
+node/11014197464,Museu da Cultura Cearense,museum,-3.7231922,-38.5198097
+relation/8856700,Praça Almirante Saldanha,park,-3.72159595,-38.519718956606546
+node/4317759292,Ponte dos Pescadores,attraction,-3.7176851,-38.5115409
+relation/5925874,Píer Ideal,attraction,-3.7219927,-38.50455745952907
