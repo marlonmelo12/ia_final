@@ -1,0 +1,71 @@
+[
+  {
+    "id": 2,
+    "data_hora": "2026-12-02T19:59:46.397051+00:00",
+    "entrada": {
+      "cenario": {
+        "lat_partida": -3.73,
+        "lon_partida": -38.52,
+        "orcamento_min": 20,
+        "preferencias": {
+          "museum": 5,
+          "attraction": 3,
+          "park": 1
+        }
+      },
+      "metodo": "guloso",
+      "semente": null
+    },
+    "parametros": {},
+    "resultado": {
+      "visitas": [],
+      "utilidade": 0.0,
+      "tempo_total_min": 0.0,
+      "retorno_min": 0.0,
+      "viavel": true,
+      "avaliacoes": 0,
+      "tempo_execucao_s": 1.3700002455152571e-05,
+      "explicacao": "Nenhum local cabe em 20 min. O mais próximo é Museu fictício, que exige 30.0 min (ida e volta a 4 km/h mais 30 min de visita). Faltam 10.0 min."
+    }
+  },
+  {
+    "id": 1,
+    "data_hora": "2026-12-02T19:59:46.387897+00:00",
+    "entrada": {
+      "cenario": {
+        "lat_partida": -3.73,
+        "lon_partida": -38.52,
+        "orcamento_min": 60,
+        "preferencias": {
+          "museum": 5,
+          "attraction": 3,
+          "park": 1
+        }
+      },
+      "metodo": "guloso",
+      "semente": null
+    },
+    "parametros": {},
+    "resultado": {
+      "visitas": [
+        {
+          "ordem": 1,
+          "osm_id": "demo/museu",
+          "nome": "Museu fictício",
+          "categoria": "museum",
+          "preferencia": 5,
+          "chegada_min": 0.0,
+          "saida_min": 30.0,
+          "deslocamento_min": 0.0
+        }
+      ],
+      "utilidade": 5.0,
+      "tempo_total_min": 30.0,
+      "retorno_min": 0.0,
+      "viavel": true,
+      "avaliacoes": 1,
+      "tempo_execucao_s": 1.829999382607639e-05,
+      "explicacao": "Método 'guloso': 1 visita(s), utilidade total 5, tempo estimado 30.0 de 60.0 min (retorno à partida: 0.0 min), em 1 avaliações."
+    }
+  }
+]

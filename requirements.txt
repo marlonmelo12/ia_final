@@ -1,9 +1,8 @@
-# Dono: Integrante 5. Fixar versões exatas (==) após a primeira instalação estável (Q6).
-# osmnx só é necessário para obter os dados (scripts/baixar_dados.py); a interface lê data/pois.csv.
-matplotlib>=3.8
-numpy>=1.26
-osmnx>=2.0
-pandas>=2.2
-pydeck>=0.9
-pytest>=8.0
-streamlit>=1.35
+# Dependências diretas verificadas com Python 3.11.
+matplotlib==3.11.2
+numpy==2.4.6
+osmnx==2.1.2
+pandas==3.1.2
+pydeck==0.9.3
+pytest==9.2.0
+streamlit==1.68.0
