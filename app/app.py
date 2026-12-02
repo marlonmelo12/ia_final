@@ -178,7 +178,11 @@ def roteiro_para_csv(
         "orcamento_min": cenario.orcamento_min,
         **{f"pref_{c}": cenario.preferencias[c] for c in CATEGORIAS},
     }
-    linhas = [{**{col: v[col] for col in COLUNAS_ROTEIRO}, **meta} for v in resultado["visitas"]]
+    if resultado["visitas"]:
+        linhas = [{**{col: v[col] for col in COLUNAS_ROTEIRO}, **meta} for v in resultado["visitas"]]
+    else:
+        # Preserva os parâmetros do cenário em uma linha sem visita quando o roteiro é vazio (I5/A3).
+        linhas = [{**{col: "" for col in COLUNAS_ROTEIRO}, **meta}]
     df = pd.DataFrame(linhas, columns=colunas)
     return df.to_csv(index=False).encode("utf-8-sig")
 
@@ -496,10 +500,32 @@ def resumir_vencedor(resultados_por_metodo: dict[str, dict]) -> tuple[str | None
         )
 
     diff_tempo = res_s["tempo_total_min"] - res_v["tempo_total_min"]
+    if diff_tempo > 1e-6:
+        return vencedor, (
+            f"Empate em utilidade máxima (**{res_v['utilidade']:.0f}**) entre **{nome_v}** e **{nome_s}**; "
+            f"{nome_v} completou em {res_v['tempo_total_min']:.1f} min "
+            f"({diff_tempo:.1f} min mais rápido que {nome_s})."
+        )
+
+    if res_v["avaliacoes"] < res_s["avaliacoes"]:
+        return vencedor, (
+            f"Empate em utilidade (**{res_v['utilidade']:.0f}**) e tempo (**{res_v['tempo_total_min']:.1f} min**); "
+            f"**{nome_v}** venceu no desempate por avaliações "
+            f"({res_v['avaliacoes']} contra {res_s['avaliacoes']} de {nome_s})."
+        )
+
+    empatados = [
+        f"**{ROTULOS_METODO.get(m, m)}**"
+        for m, r in ordenados
+        if abs(r["utilidade"] - res_v["utilidade"]) <= 1e-9
+        and abs(r["tempo_total_min"] - res_v["tempo_total_min"]) <= 1e-6
+        and r["avaliacoes"] == res_v["avaliacoes"]
+    ]
+    nomes_empatados = ", ".join(empatados[:-1]) + f" e {empatados[-1]}" if len(empatados) > 1 else empatados[0]
     return vencedor, (
-        f"Empate em utilidade máxima (**{res_v['utilidade']:.0f}**) entre **{nome_v}** e **{nome_s}**; "
-        f"{nome_v} completou em {res_v['tempo_total_min']:.1f} min "
-        f"({diff_tempo:.1f} min mais rápido que {nome_s})."
+        f"Empate completo entre {nomes_empatados}: "
+        f"utilidade **{res_v['utilidade']:.0f}**, tempo **{res_v['tempo_total_min']:.1f} min** "
+        f"e **{res_v['avaliacoes']}** avaliações."
     )
 
 
