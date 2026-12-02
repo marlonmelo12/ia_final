@@ -1,0 +1,7 @@
+metodo,parametros,sementes,execucoes,utilidade_media,avaliacoes_medias,escolhida
+subida_reinicios,"{""n_reinicios"": 20, ""vizinhos_por_passo"": 50}","[100, 101, 102, 103, 104]",50,15.18,2558.0,False
+subida_reinicios,"{""n_reinicios"": 40, ""vizinhos_por_passo"": 25}","[100, 101, 102, 103, 104]",50,16.06,2802.5,False
+subida_reinicios,"{""n_reinicios"": 60, ""vizinhos_por_passo"": 15}","[100, 101, 102, 103, 104]",50,16.56,2853.5,True
+tempera,"{""t_inicial"": 2.0, ""resfriamento"": 0.995, ""t_minima"": 0.001}","[100, 101, 102, 103, 104]",50,15.7,1537.0,False
+tempera,"{""t_inicial"": 3.0, ""resfriamento"": 0.997, ""t_minima"": 0.001}","[100, 101, 102, 103, 104]",50,16.84,2685.0,False
+tempera,"{""t_inicial"": 4.0, ""resfriamento"": 0.998, ""t_minima"": 0.001}","[100, 101, 102, 103, 104]",50,17.42,4163.0,True

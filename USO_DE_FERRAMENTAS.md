@@ -4,7 +4,7 @@
 |---|---|
 | Consulta e tratamento de pontos do OpenStreetMap | OSMnx, GeoPandas, Shapely e pandas no módulo de dados do PR #13 |
 | Cálculo e representação | Python (`math`, `random`, `dataclasses`). O avaliador, os movimentos e o guloso são implementações do projeto. Os testes da vizinhança também usam NumPy. |
-| Interface e visualização | Streamlit e pydeck no PR #14. Matplotlib está previsto para os gráficos do experimento. |
+| Interface e visualização | Streamlit e pydeck no PR #14. Matplotlib gera os gráficos do experimento. |
 | Histórico | `sqlite3` e `json` da biblioteca padrão do Python |
 | Verificação | pytest, Streamlit AppTest e GitHub Actions |
 | Preparação do relatório e dos slides desta revisão | ReportLab e python-pptx como ferramentas editoriais. A aplicação dispensa essas duas bibliotecas. |
@@ -16,7 +16,7 @@ O registro inicial atribui ao Claude Code o apoio ao planejamento, backlog, estr
 | Nelson Aguiar Sales | Usou Codex para analisar o repositório, preparar a persistência, testes, documentação e material de apresentação. | Testes com banco temporário, releitura do JSON, execução da interface com AppTest e conferência dos artefatos. |
 | Marlon Melo Moura | Declaração individual pendente | — |
 | Thiago Sales Macedo | Declaração individual pendente | — |
-| Josué Alexandre de Araújo | Declaração individual pendente | — |
+| Josué Alexandre de Araújo | Usou Codex na implementação das buscas locais, cenários, testes, experimentos e materiais de apresentação. | Testes automatizados e conferência dos CSVs e gráficos gerados. |
 | Lívia Coelho Muniz | Declaração individual pendente | — |
 
 ## Trechos externos

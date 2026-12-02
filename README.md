@@ -21,7 +21,7 @@ python -m pytest -q -rs
 python -m streamlit run app/app.py
 ```
 
-Abra o endereço local mostrado pelo Streamlit. Na base `c600d38`, a tela contém as abas de roteiro, comparação e histórico. O PR #14 acrescenta os controles, o mapa e a exportação. Nessa versão, para uma demonstração offline, desmarque **Fundo de mapa** e use o CSV do PR #13. Sem esse arquivo a tela do PR #14 identifica os locais fictícios.
+Abra o endereço local mostrado pelo Streamlit. A interface integrada à main pelo PR #14 inclui os controles, o mapa e a exportação. Para uma demonstração offline, desmarque **Fundo de mapa**. A tela usa os locais reais quando data/pois.csv está disponível e identifica os dados fictícios quando precisa usá-los. A aba de histórico aguarda a ligação ao SQLite em I6.
 
 ## Dados e experimento
 
@@ -32,7 +32,7 @@ python scripts/baixar_dados.py
 python scripts/experimentos.py
 ```
 
-O primeiro comando regenera o CSV após a integração do módulo de dados e requer rede para a primeira coleta. O segundo é o comando previsto para o experimento de Josué. O script da base atual contém apenas a descrição. A comparação final depende dos 10 cenários, da subida de encosta com reinícios, da têmpera simulada e do ajuste com sementes 100 a 104. As sementes 0 a 4 ficam reservadas ao experimento final. O guloso já implementado escolhe a inserção viável de maior preferência por minuto adicional.
+O CSV dos 20 locais acompanha esta versão. O primeiro comando é opcional e exige rede apenas para obter o bruto. O segundo reproduz o experimento completo e grava as saídas em resultados/. Os arquivos do PR #17 já contêm as 110 execuções: dez do guloso e cinquenta de cada busca local. Para verificar o sistema sem repetir o experimento final, execute a suíte de testes.
 
 ## Histórico de execuções
 
@@ -42,6 +42,6 @@ Para exportar o banco local, execute `python -c "from roteiro.persistencia impor
 
 ## Verificação e entrega
 
-O teste de persistência usa um banco temporário. A5 usa uma semente de ajuste e depende das entradas reais do script e da tela. Consulte os motivos dos testes pulados com `pytest -rs`. Em 02/12/2026, o GitHub Actions instalou as dependências em Ubuntu com Python 3.11, rodou a suíte e abriu a interface do commit 644a5e2. [Execução 46958985121](https://github.com/marlonmelo12/ia_final/actions/runs/46958985121). A reprodução da entrega completa em outro computador ainda depende da integração do experimento e da interface. [Verificações registradas](relatorio/secoes/05_reproducao.md)
+O teste de persistência usa um banco temporário. A5 compara a sequência exportada pelo script com a exibida na tela para os três métodos no cenário C07, com semente 100 nos métodos estocásticos e saídas em pasta temporária. O teste passou para os três métodos na validação conjunta com o PR #17 (commit 3b8ad23). Nesta versão integrada, o teste executa B5 e grava suas saídas em pasta temporária. Consulte os motivos dos testes pulados com `pytest -rs`. Em 02/12/2026, o GitHub Actions instalou as dependências em Ubuntu com Python 3.11, rodou a suíte e abriu a interface do commit 644a5e2. [Execução 46958985121](https://github.com/marlonmelo12/ia_final/actions/runs/46958985121). A reprodução da entrega completa em outro computador ainda depende da conexão do histórico à interface e da verificação do fluxo final. [Verificações registradas](relatorio/secoes/05_reproducao.md)
 
 [Planejamento](PLANEJAMENTO.md) · [Backlog](BACKLOG.md) · [Fluxo Git](CONTRIBUTING.md) · [Critérios de entrega](ENTREGA_FINAL.md) · [Uso de ferramentas](USO_DE_FERRAMENTAS.md)
