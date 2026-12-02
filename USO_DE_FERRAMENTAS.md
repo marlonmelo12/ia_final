@@ -13,3 +13,4 @@ guloso e função objetivo são implementados pela equipe, sem bibliotecas de ot
 | Integrante | Ferramenta | Para quê | Como verificamos |
 |---|---|---|---|
 | | Claude Code | Planejamento, backlog, estrutura inicial do repositório e migração da Questão 6 para a Questão 2 | Revisão da equipe |
+| 3 | Codex | Implementação das buscas locais, cenários, testes, experimentos e materiais de apresentação | Testes automatizados e conferência dos CSVs e gráficos gerados |
