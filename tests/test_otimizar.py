@@ -278,3 +278,28 @@ def test_i4_resumir_vencedor_empate_completo():
     assert vencedor == "subida_reinicios"
     assert "Empate completo" in resumo
     assert "12" in resumo and "95.0 min" in resumo and "200" in resumo
+
+
+def test_i6_historico_salva_lista_e_exporta(tmp_path, monkeypatch):
+    import json
+    from roteiro import contratos, persistencia
+
+    app_mod = _carregar_modulo_app()
+    monkeypatch.setattr(contratos, "ARQ_BANCO", tmp_path / "i6_historico.db")
+
+    cen = _cenario(orcamento=120.0, prefs=PREFS_MUSEUS)
+    res_g = otimizar(cen, "guloso", pois=POIS_FICTICIOS)
+    id_g = app_mod.registrar_execucao_no_banco(cen, "guloso", None, res_g)
+
+    res_t = otimizar(cen, "tempera", semente=100, max_avaliacoes=100, pois=POIS_FICTICIOS)
+    id_t = app_mod.registrar_execucao_no_banco(cen, "tempera", 100, res_t)
+
+    registros = persistencia.listar_execucoes()
+    assert [r["id"] for r in registros] == [id_t, id_g]
+    assert registros[0]["entrada"]["metodo"] == "tempera"
+    assert registros[0]["entrada"]["semente"] == 100
+    assert registros[0]["parametros"]["t_inicial"] == contratos.PARAMS_TEMPERA["t_inicial"]
+    assert registros[1]["parametros"] == {}
+
+    exportado = json.loads(app_mod.exportar_historico_json_bytes().decode("utf-8"))
+    assert exportado == registros
