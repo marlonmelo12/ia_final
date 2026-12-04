@@ -15,7 +15,7 @@ O registro inicial atribui ao Claude Code o apoio ao planejamento, backlog, estr
 |---|---|---|
 | Nelson Aguiar Sales | Usou Codex para analisar o repositório, preparar a persistência, testes, documentação e material de apresentação. | Testes com banco temporário, releitura do JSON, execução da interface com AppTest e conferência dos artefatos. |
 | Marlon Melo Moura | Declaração individual pendente | — |
-| Thiago Sales Macedo | Declaração individual pendente | — |
+| Thiago Sales Macedo | Usou Antigravity como ferramenta de apoio na implementação do modelo do problema, vizinhança, guloso, testes, seção do relatório e slides. Sem trechos externos copiados. | Testes unitários em `tests/test_problema.py` e `tests/test_vizinhanca.py`, conferência analítica de haversine/tempo e verificação dos números do relatório contra o código e `resultados/experimento.csv`. |
 | Josué Alexandre de Araújo | Usou Codex na implementação das buscas locais, cenários, testes, experimentos e materiais de apresentação. | Testes automatizados e conferência dos CSVs e gráficos gerados. |
 | Lívia Coelho Muniz | Declaração individual pendente | — |
 
