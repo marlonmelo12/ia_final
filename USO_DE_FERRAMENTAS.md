@@ -17,7 +17,7 @@ O registro inicial atribui ao Claude Code o apoio ao planejamento, backlog, estr
 | Marlon Melo Moura | Declaração individual pendente | — |
 | Thiago Sales Macedo | Declaração individual pendente | — |
 | Josué Alexandre de Araújo | Usou Codex na implementação das buscas locais, cenários, testes, experimentos e materiais de apresentação. | Testes automatizados e conferência dos CSVs e gráficos gerados. |
-| Lívia Coelho Muniz | Declaração individual pendente | — |
+| Lívia Coelho Muniz | Usou Antigravity (Gemini) para estruturar e implementar `otimizar.py`, `app/app.py`, testes de interface e a seção `04_interface.md` (sem trechos externos copiados). | `pytest` (`test_otimizar.py` e `test_igualdade.py`), `AppTest` do Streamlit e validação interativa no navegador. |
 
 ## Trechos externos
 
