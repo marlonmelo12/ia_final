@@ -3,19 +3,24 @@
 Executar: streamlit run app/app.py
 """
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-from roteiro import dados
+from roteiro import dados, persistencia
 from roteiro.contratos import (
     ARQ_POIS,
     ATRIBUICAO_OSM,
     CATEGORIAS,
     COLUNAS_POIS,
     COLUNAS_ROTEIRO,
+    MAX_AVALIACOES,
     METODOS,
+    PARAMS_SUBIDA,
+    PARAMS_TEMPERA,
     PREFERENCIA_MAX,
     PREFERENCIA_MIN,
     EntradaInvalida,
@@ -543,12 +548,15 @@ def renderizar_aba_comparacao(
 
         for metodo in METODOS:
             try:
-                executados[metodo] = otimizar(
+                semente_metodo = None if metodo == "guloso" else semente
+                res_metodo = otimizar(
                     cenario,
                     metodo,
-                    semente=None if metodo == "guloso" else semente,
+                    semente=semente_metodo,
                     pois=pois_df,
                 )
+                executados[metodo] = res_metodo
+                registrar_execucao_no_banco(cenario, metodo, semente_metodo, res_metodo)
             except EntradaInvalida as exc:
                 erro_entrada = str(exc)
                 break
@@ -632,6 +640,105 @@ def renderizar_aba_comparacao(
         )
 
 
+def parametros_do_metodo(metodo: str) -> dict:
+    """Devolve os parâmetros efetivos do método para registro no histórico (I6)."""
+    if metodo == "subida_reinicios":
+        return {**PARAMS_SUBIDA, "max_avaliacoes": MAX_AVALIACOES}
+    if metodo == "tempera":
+        return {**PARAMS_TEMPERA, "max_avaliacoes": MAX_AVALIACOES}
+    return {}
+
+
+def registrar_execucao_no_banco(
+    cenario: Cenario,
+    metodo: str,
+    semente: int | None,
+    resultado: dict,
+) -> int:
+    """Grava entrada, parâmetros e resposta integral no SQLite via `persistencia.py`."""
+    entrada = {
+        "cenario": {
+            "lat_partida": cenario.lat_partida,
+            "lon_partida": cenario.lon_partida,
+            "orcamento_min": cenario.orcamento_min,
+            "preferencias": dict(cenario.preferencias),
+        },
+        "metodo": metodo,
+        "semente": None if metodo == "guloso" else semente,
+    }
+    return persistencia.salvar_execucao(entrada, parametros_do_metodo(metodo), resultado)
+
+
+def exportar_historico_json_bytes() -> bytes:
+    """Usa `persistencia.exportar_execucoes()` para gerar o JSON completo do histórico."""
+    with TemporaryDirectory() as pasta:
+        destino = Path(pasta) / "historico_execucoes.json"
+        persistencia.exportar_execucoes(destino)
+        return destino.read_bytes()
+
+
+def renderizar_aba_historico() -> None:
+    """Consulta e exporta execuções gravadas em SQLite via `persistencia.py` (I6)."""
+    registros = persistencia.listar_execucoes()
+    if not registros:
+        st.info("Nenhuma execução registrada no histórico ainda. Monte um roteiro ou compare métodos para gravar.")
+        return
+
+    col_info, col_export = st.columns([2.2, 1.0])
+    col_info.caption(f"{len(registros)} execução(ões) registrada(s) no banco local.")
+    col_export.download_button(
+        label="Exportar histórico completo (JSON)",
+        data=exportar_historico_json_bytes(),
+        file_name="historico_execucoes.json",
+        mime="application/json",
+        key="historico_json",
+    )
+
+    linhas = []
+    opcoes = {}
+    for reg in registros:
+        ent = reg["entrada"]
+        cen = ent["cenario"]
+        res = reg["resultado"]
+        metodo = ent["metodo"]
+        nome_met = ROTULOS_METODO.get(metodo, metodo)
+        linhas.append(
+            {
+                "ID": reg["id"],
+                "Data/Hora (UTC)": reg["data_hora"][:19].replace("T", " "),
+                "Método": nome_met,
+                "Semente": "—" if ent.get("semente") is None else ent["semente"],
+                "Orçamento (min)": cen["orcamento_min"],
+                "Visitas": len(res["visitas"]),
+                "Utilidade": round(res["utilidade"], 1),
+                "Tempo (min)": round(res["tempo_total_min"], 1),
+                "Avaliações": res["avaliacoes"],
+                "Viável": "Sim" if res["viavel"] else "Não",
+            }
+        )
+        opcoes[
+            f"#{reg['id']} — {nome_met} | utilidade {res['utilidade']:.0f} | "
+            f"{len(res['visitas'])} visita(s) | {reg['data_hora'][:19].replace('T', ' ')}"
+        ] = reg
+
+    st.dataframe(pd.DataFrame(linhas), hide_index=True, width="stretch")
+
+    escolhido = st.selectbox("Inspecionar execução", list(opcoes.keys()))
+    reg_sel = opcoes[escolhido]
+    ent_sel = reg_sel["entrada"]
+    cen_sel = ent_sel["cenario"]
+    res_sel = reg_sel["resultado"]
+
+    st.write(res_sel["explicacao"])
+    det1, det2 = st.columns(2)
+    det1.json({"cenario": cen_sel, "metodo": ent_sel["metodo"], "semente": ent_sel.get("semente"), "parametros": reg_sel["parametros"]})
+    if res_sel["visitas"]:
+        df_vis = pd.DataFrame(res_sel["visitas"])[COLUNAS_ROTEIRO]
+        det2.dataframe(df_vis, hide_index=True, width="stretch")
+    else:
+        det2.info("Execução sem visitas (orçamento insuficiente).")
+
+
 def main() -> None:
     st.set_page_config(page_title="Otimizador de roteiros turísticos", layout="wide")
     st.title("Otimizador de roteiros turísticos — Fortaleza")
@@ -656,12 +763,14 @@ def main() -> None:
     with aba_roteiro:
         if st.button("Montar roteiro", type="primary"):
             try:
+                semente_exec = None if metodo == "guloso" else semente
                 resultado = otimizar(
                     cenario,
                     metodo,
-                    semente=None if metodo == "guloso" else semente,
+                    semente=semente_exec,
                     pois=pois_df,
                 )
+                registrar_execucao_no_banco(cenario, metodo, semente_exec, resultado)
                 st.session_state["ultimo_roteiro"] = (resultado, cenario, metodo, semente)
             except EntradaInvalida as exc:
                 st.session_state.pop("ultimo_roteiro", None)
@@ -683,7 +792,7 @@ def main() -> None:
         renderizar_aba_comparacao(cenario, semente, pois_df, usar_fundo)
 
     with aba_historico:
-        st.info("I6: histórico de execuções registradas em SQLite (`persistencia.py`).")
+        renderizar_aba_historico()
 
 
 if __name__ == "__main__":
