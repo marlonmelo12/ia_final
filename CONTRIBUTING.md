@@ -43,8 +43,16 @@ pytest
 git push -u origin busca/B2-tempera
 ```
 
-No GitHub, abra o PR para a `main`, preencha o modelo e peça revisão ao revisor indicado no backlog.
+No GitHub, abra o PR para a `main` com o título no formato `<ID>: <o que mudou>` (pois o *Squash and merge* usa o título do PR como mensagem do commit na `main`), preencha o modelo e peça revisão ao revisor indicado no backlog.
 A integração é feita com **Squash and merge**, e a branch é apagada depois.
+
+Se uma branch partir de outra ainda aberta (branches empilhadas), após o squash da branch de baixo atualize a branch de cima com:
+```bash
+git fetch origin
+git rebase --onto origin/main <ultimo-commit-da-branch-de-baixo> <branch-de-cima>
+git push --force-with-lease
+```
+e altere a base do PR para `main` no GitHub.
 
 Se o rebase der conflito: resolva no editor, depois `git add <arquivo>` e `git rebase --continue`.
 Se ficar confuso, `git rebase --abort` volta tudo como estava. Peça ajuda no grupo.
@@ -60,7 +68,7 @@ Se ficar confuso, `git rebase --abort` volta tudo como estava. Peça ajuda no gr
 
 | Situação | Regra |
 |---|---|
-| `src/roteiro/contratos.py` | Congelado depois do Q2 (26/11). Para mudar, abra um PR com o título `CONTRATO:`, que precisa da aprovação de **todos**. |
+| `src/roteiro/contratos.py` | Congelado depois do Q2 (26/11). Para mudar, abra um PR com o título `CONTRATO:`, que precisa da aprovação de **todos** (o GitHub exige tecnicamente apenas um dono, então quem integrar o PR deve conferir as 5 aprovações). |
 | `requirements.txt` | Já tem todas as dependências previstas. Se precisar de outra, peça ao Integrante 5 ou adicione **uma linha** no seu PR, em ordem alfabética. |
 | `README.md` | Dono: Integrante 5. Mande o trecho do seu módulo para ele. |
 | Relatório | Cada um escreve só em `relatorio/secoes/0X_*.md`. O Integrante 5 monta o arquivo final. |
@@ -73,7 +81,7 @@ Se ficar confuso, `git rebase --abort` volta tudo como estava. Peça ajuda no gr
 
 - A `main` só recebe branches `fix/` e `docs/`.
 - Os parâmetros dos métodos congelam em 01/12 (B4). O experimento final, com as sementes 0 a 4, roda **uma única vez**, pelo Integrante 3 (B5).
-- Em 04/12, o Integrante 5 cria a tag `entrega-05-12-2026`, que nunca mais é movida.
+- Em 04/12, o Integrante 5 cria a tag anotada `entrega-05-12-2026` (`git tag -a entrega-05-12-2026 -m "Entrega final"`), que nunca mais é movida.
 
 ## Ambiente local
 
