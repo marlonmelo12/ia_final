@@ -1,0 +1,4 @@
+metodo,execucoes,utilidade_media,utilidade_dp,roteiros_viaveis,proporcao_viavel,avaliacoes_medias,tempo_mediano_s,parametros,limite_avaliacoes
+guloso,10,18.7,7.318925239860472,10,1.0,298.0,0.0007898000003478955,referência gulosa,
+subida_reinicios,50,16.46,5.253609060756739,50,1.0,2899.7,0.013171399998100242,"{""n_reinicios"": 60, ""vizinhos_por_passo"": 15}",5000.0
+tempera,50,17.5,6.188369604940137,50,1.0,4163.0,0.023525700002210215,"{""resfriamento"": 0.998, ""t_inicial"": 4.0, ""t_minima"": 0.001}",5000.0

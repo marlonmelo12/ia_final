@@ -109,6 +109,7 @@ def experimentar(cenarios, pois):
     resumo["utilidade_dp"] = resumo["utilidade_dp"].fillna(0)
     execucoes.to_csv(DIR_RESULTADOS / "experimento.csv", index=False)
     resumo.to_csv(DIR_RESULTADOS / "resumo.csv")
+    gerar_resumo_geral(execucoes)
     gerar_graficos(plt, execucoes, resumo, historicos)
     ambiente = [
         f"Python {sys.version}", platform.platform(), platform.machine(), platform.processor(),
@@ -117,6 +118,53 @@ def experimentar(cenarios, pois):
         f"Subida de encosta: {PARAMS_SUBIDA}", f"Têmpera simulada: {PARAMS_TEMPERA}",
     ]
     (DIR_RESULTADOS / "ambiente.txt").write_text("\n".join(ambiente) + "\n", encoding="utf-8")
+
+
+def gerar_resumo_geral(execucoes):
+    resumo = execucoes.groupby("metodo", sort=False).agg(
+        execucoes=("utilidade", "size"),
+        utilidade_media=("utilidade", "mean"),
+        utilidade_dp=("utilidade", "std"),
+        roteiros_viaveis=("viavel", "sum"),
+        proporcao_viavel=("viavel", "mean"),
+        avaliacoes_medias=("avaliacoes", "mean"),
+        tempo_mediano_s=("tempo_execucao_s", "median"),
+    ).reindex(METODOS)
+    resumo["utilidade_dp"] = resumo["utilidade_dp"].fillna(0)
+    resumo["parametros"] = [
+        "referência gulosa" if metodo == "guloso" else
+        json.dumps(PARAMS_SUBIDA if metodo == "subida_reinicios" else PARAMS_TEMPERA, sort_keys=True)
+        for metodo in resumo.index
+    ]
+    resumo["limite_avaliacoes"] = [None if metodo == "guloso" else MAX_AVALIACOES for metodo in resumo.index]
+    resumo.to_csv(DIR_RESULTADOS / "resumo_metodos.csv")
+
+    nomes = {"guloso": "Guloso", "subida_reinicios": "Subida de encosta", "tempera": "Têmpera simulada"}
+    linhas = [
+        "# Resumo geral dos métodos",
+        "",
+        "Gerado automaticamente por `scripts/experimentos.py` a partir de `experimento.csv`.",
+        "",
+        "| Método | Utilidade média | Roteiros viáveis | Avaliações médias | Mediana do tempo por execução |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for metodo, valores in resumo.iterrows():
+        tempo_ms = valores["tempo_mediano_s"] * 1000
+        linhas.append(
+            f"| {nomes[metodo]} | {valores['utilidade_media']:.2f} "
+            f"(DP {valores['utilidade_dp']:.2f}) | {int(valores['roteiros_viaveis'])}/{int(valores['execucoes'])} "
+            f"| {valores['avaliacoes_medias']:,.1f} | {tempo_ms:.2f} ms |"
+        )
+    linhas.extend([
+        "",
+        "Parâmetros e limite por método:",
+        "",
+    ])
+    for metodo, valores in resumo.iterrows():
+        limite = valores["limite_avaliacoes"]
+        limite_texto = "não se aplica" if pd.isna(limite) else f"{int(limite)}"
+        linhas.append(f"- **{nomes[metodo]}**: {valores['parametros']}; limite de avaliações: {limite_texto}.")
+    (DIR_RESULTADOS / "resumo_metodos.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
 
 def gerar_graficos(plt, execucoes, resumo, historicos):
