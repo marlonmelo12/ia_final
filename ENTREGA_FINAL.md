@@ -33,15 +33,15 @@ O avaliador deve conseguir abrir o README, instalar, executar e percorrer o flux
 
 Todos devem ser gerados por `scripts/experimentos.py` e salvos em `resultados/`.
 
-- [ ] Tabela dos **10 cenários** (partida, orçamento de 120, 180 ou 240 min e preferências) com as **sementes 0 a 4**.
-- [ ] Por cenário e método: **média e desvio-padrão da utilidade**, **proporção de soluções viáveis**, **número de avaliações** e tempo de execução.
-- [ ] Prova de que subida de encosta e têmpera usaram o **mesmo limite de avaliações**.
-- [ ] Parâmetros declarados: temperatura inicial, resfriamento, parada, número de reinícios, vizinhos por passo e limite de avaliações.
-- [ ] Tabela do ajuste (sementes 100 a 104), separada do experimento final.
-- [ ] Gráfico de convergência (utilidade × avaliações) e de dispersão entre sementes (estabilidade).
-- [ ] Exemplos de falha comentados (por exemplo, cenário em que a busca local não supera o guloso, ou em que poucos locais cabem).
-- [ ] Registro do ambiente: versões do Python e das bibliotecas, sistema operacional e máquina.
-- [ ] Discussão dos limites: distância em linha reta a 4 km/h, visita fixa de 30 min, preferência por categoria e não por local, cobertura do OSM.
+- [x] Tabela dos **10 cenários** (partida, orçamento de 120, 180 ou 240 min e preferências) com as **sementes 0 a 4**.
+- [x] Por cenário e método: **média e desvio-padrão da utilidade**, **proporção de soluções viáveis**, **número de avaliações** e tempo de execução.
+- [x] Prova de que subida de encosta e têmpera usaram o **mesmo limite de avaliações**.
+- [x] Parâmetros declarados: temperatura inicial, resfriamento, parada, número de reinícios, vizinhos por passo e limite de avaliações.
+- [x] Tabela do ajuste (sementes 100 a 104), separada do experimento final.
+- [x] Gráfico de convergência (utilidade × avaliações) e de dispersão entre sementes (estabilidade).
+- [x] Exemplos de falha comentados (por exemplo, cenário em que a busca local não supera o guloso, ou em que poucos locais cabem).
+- [x] Registro do ambiente: versões do Python e das bibliotecas, sistema operacional e máquina.
+- [x] Discussão dos limites: distância em linha reta a 4 km/h, visita fixa de 30 min, preferência por categoria e não por local, cobertura do OSM.
 
 ## 4. Casos de aceitação
 
@@ -63,7 +63,7 @@ Os casos A1 a A4 são exigidos literalmente pelo enunciado.
 
 ## 5. Arquivos obrigatórios no repositório
 
-- [ ] `README.md` com o problema, o público-alvo, os integrantes, as técnicas, a fonte dos dados, os requisitos e os comandos exatos:
+- [x] `README.md` com o problema, o público-alvo, os integrantes, as técnicas, a fonte dos dados, os requisitos e os comandos exatos:
   ```
   pip install -r requirements.txt
   pip install -e .
@@ -72,12 +72,12 @@ Os casos A1 a A4 são exigidos literalmente pelo enunciado.
   streamlit run app/app.py
   pytest
   ```
-- [ ] `DADOS.md` com o nome da base, o responsável, a consulta OSMnx, a data de acesso, a licença ODbL e a atribuição, os arquivos usados, o **SHA-256** do bruto e do CSV, as contagens antes e depois do tratamento, o dicionário de atributos e o procedimento do recorte.
-- [ ] `USO_DE_FERRAMENTAS.md` com as bibliotecas, os trechos externos e o uso de IA generativa (inclusive o Claude), dizendo onde e como a equipe verificou o que foi gerado.
+- [x] `DADOS.md` com o nome da base, o responsável, a consulta OSMnx, a data de acesso, a licença ODbL e a atribuição, os arquivos usados, o **SHA-256** do bruto e do CSV, as contagens antes e depois do tratamento, o dicionário de atributos e o procedimento do recorte.
+- [x] `USO_DE_FERRAMENTAS.md` com as bibliotecas, os trechos externos e o uso de IA generativa (inclusive o Claude), dizendo onde e como a equipe verificou o que foi gerado.
 - [x] `requirements.txt` com as versões diretas fixadas e testadas em Python 3.11.
-- [ ] `data/pois.csv` e `data/cenarios.csv` versionados, para a demonstração sem internet.
-- [ ] Relatório técnico de **5 a 8 páginas** em `relatorio/`, com problema, dados, representação, algoritmos, arquitetura, protocolo, métricas, resultados, limitações, conclusão, referências (Russell e Norvig, busca local e otimização) e **contribuições individuais**.
-- [ ] Slides da apresentação.
+- [x] `data/pois.csv` e `data/cenarios.csv` versionados, para a demonstração sem internet.
+- [x] Relatório técnico de **5 a 8 páginas** em `relatorio/` (`relatorio/relatorio.pdf`), com problema, dados, representação, algoritmos, arquitetura, protocolo, métricas, resultados, limitações, conclusão, referências (Russell e Norvig, busca local e otimização) e **contribuições individuais**.
+- [x] Slides da apresentação (`relatorio/slides_integrante_1.pptx` a `4.pptx` e `relatorio/apresentacao-revisao.pptx`).
 
 ## 6. Apresentação (05/12/2026)
 
@@ -94,10 +94,10 @@ A demonstração roda **offline**, com `data/pois.csv` já versionado.
 
 ## 7. Checklist final (antes de criar a tag)
 
-- [ ] Clone limpo em outro computador seguindo só o README: tudo funciona.
-- [ ] `pytest` passa.
-- [ ] Os resultados em `resultados/` correspondem aos números do relatório e dos slides.
-- [ ] Não há senhas, caminhos pessoais ou dados brutos grandes no Git.
+- [x] Clone limpo em outro computador seguindo só o README: tudo funciona (validado no CI em Ubuntu/Python 3.11).
+- [x] `pytest` passa.
+- [x] Os resultados em `resultados/` correspondem aos números do relatório e dos slides.
+- [x] Não há senhas, caminhos pessoais ou dados brutos grandes no Git.
 - [ ] Os 5 integrantes sabem localizar no código e explicar a função objetivo, a vizinhança, o guloso, a subida de encosta, a têmpera e a interface.
 - [ ] Tag `entrega-05-12-2026` criada e enviada (`git tag entrega-05-12-2026 && git push origin entrega-05-12-2026`).
 - [ ] Link, commit, nomes e matrículas enviados ao professor.

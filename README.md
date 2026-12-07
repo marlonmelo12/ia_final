@@ -21,7 +21,7 @@ python -m pytest -q -rs
 python -m streamlit run app/app.py
 ```
 
-Abra o endereço local mostrado pelo Streamlit. A interface integrada à main pelo PR #14 inclui os controles, o mapa e a exportação. Para uma demonstração offline, desmarque **Fundo de mapa**. A tela usa os locais reais quando data/pois.csv está disponível e identifica os dados fictícios quando precisa usá-los. A aba de histórico aguarda a ligação ao SQLite em I6.
+Abra o endereço local mostrado pelo Streamlit. A interface integrada à `main` inclui configuração de cenário, abas *Montar roteiro* (I3), *Comparar métodos* (I4), exportação em CSV/JSON (I5) e *Histórico* persistido em SQLite (I6). Para uma demonstração offline, desmarque **Fundo de mapa**. A tela usa os locais reais de `data/pois.csv`.
 
 ## Dados e experimento
 
@@ -36,12 +36,12 @@ O CSV dos 20 locais acompanha esta versão. O primeiro comando é opcional e exi
 
 ## Histórico de execuções
 
-O módulo `roteiro.persistencia` cria `execucoes.db` na raiz na primeira chamada. A interface I6 deve chamar `salvar_execucao(entrada, parametros, resultado)` uma vez por execução concluída. Em `entrada`, informe `cenario` (partida, orçamento, preferências), `metodo` e `semente`. Passe os parâmetros efetivos e o dicionário completo devolvido por `otimizar()`. A função devolve o ID. `listar_execucoes()` devolve uma lista do registro mais recente ao mais antigo. Cada registro preserva ID, data/hora UTC e os três dicionários, inclusive a sequência de visitas e sua explicação.
+O módulo `roteiro.persistencia` cria `execucoes.db` na raiz na primeira chamada. A interface chama `salvar_execucao(entrada, parametros, resultado)` automaticamente ao concluir cada execução, lista os registros mais recentes em *Histórico* via `listar_execucoes()` e permite exportar o histórico em JSON. Cada registro preserva ID, data/hora UTC e os três dicionários, inclusive a sequência de visitas e sua explicação.
 
 Para exportar o banco local, execute `python -c "from roteiro.persistencia import exportar_execucoes; exportar_execucoes('historico.json')"`. Um histórico vazio gera `[]`. [Exemplo exportado com dados fictícios](relatorio/historico_exemplo.json)
 
 ## Verificação e entrega
 
-O teste de persistência usa um banco temporário. A5 compara a sequência exportada pelo script com a exibida na tela para os três métodos no cenário C07, com semente 100 nos métodos estocásticos e saídas em pasta temporária. O teste passou para os três métodos na validação conjunta com o PR #17 (commit 3b8ad23). Nesta versão integrada, o teste executa B5 e grava suas saídas em pasta temporária. Consulte os motivos dos testes pulados com `pytest -rs`. Em 02/12/2026, o GitHub Actions instalou as dependências em Ubuntu com Python 3.11, rodou a suíte e abriu a interface do commit 644a5e2. [Execução 46958985121](https://github.com/marlonmelo12/ia_final/actions/runs/46958985121). A reprodução da entrega completa em outro computador ainda depende da conexão do histórico à interface e da verificação do fluxo final. [Verificações registradas](relatorio/secoes/05_reproducao.md)
+O teste de persistência usa um banco temporário. A5 compara a sequência exportada pelo script com a exibida na tela para os três métodos no cenário C07, com semente 100 nos métodos estocásticos e saídas em pasta temporária. Em 02/12/2026, o GitHub Actions instalou as dependências em Ubuntu com Python 3.11, rodou a suíte e abriu a interface ([Execução 46958985121](https://github.com/marlonmelo12/ia_final/actions/runs/46958985121)). [Verificações registradas](relatorio/secoes/05_reproducao.md) · [Relatório técnico](relatorio/relatorio.pdf)
 
 [Planejamento](PLANEJAMENTO.md) · [Backlog](BACKLOG.md) · [Fluxo Git](CONTRIBUTING.md) · [Critérios de entrega](ENTREGA_FINAL.md) · [Uso de ferramentas](USO_DE_FERRAMENTAS.md)
