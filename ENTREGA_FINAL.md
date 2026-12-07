@@ -9,7 +9,7 @@ indicada existir no repositório, no commit da tag `entrega-05-12-2026`.
 |---|---|
 | Projeto | Questão 2 — Otimizador de roteiros turísticos em Fortaleza |
 | Repositório | https://github.com/marlonmelo12/ia_final |
-| Commit avaliado | _(hash)_ |
+| Commit avaliado | [9800aadcb03be49f04ffb9d836f61ed88f44724d](https://github.com/marlonmelo12/ia_final/commit/9800aadcb03be49f04ffb9d836f61ed88f44724d) |
 | Tag | `entrega-05-12-2026` (criada no commit acima e **nunca movida**) |
 | Acesso do professor | Repositório público em 02/12/2026. Identidade GitHub do professor e confirmação de recebimento pendentes. |
 | Integrantes / matrículas | Os cinco nomes e matrículas foram conferidos por Nelson em 02/12/2026 e constam no [README](README.md#roteiros-turísticos-em-fortaleza). |
@@ -77,9 +77,11 @@ Os casos A1 a A4 são exigidos literalmente pelo enunciado.
 - [x] `requirements.txt` com as versões diretas fixadas e testadas em Python 3.11.
 - [x] `data/pois.csv` e `data/cenarios.csv` versionados, para a demonstração sem internet.
 - [x] Relatório técnico de **5 a 8 páginas** em `relatorio/` (`relatorio/relatorio.pdf`), com problema, dados, representação, algoritmos, arquitetura, protocolo, métricas, resultados, limitações, conclusão, referências (Russell e Norvig, busca local e otimização) e **contribuições individuais**.
-- [x] Slides da apresentação (`relatorio/slides_integrante_1.pptx` a `4.pptx` e `relatorio/apresentacao-revisao.pptx`).
+- [x] Slides individuais de apoio dos integrantes [1](relatorio/slides_integrante_1.pptx), [2](relatorio/slides_integrante_2.pptx), [3](relatorio/slides_integrante_3.pptx) e [4](relatorio/slides_integrante_4.pptx).
 
 ## 6. Apresentação (05/12/2026)
+
+A equipe preparou a apresentação final fora do repositório.
 
 | Tempo | Conteúdo | Quem apresenta (sugestão) |
 |---|---|---|
@@ -92,14 +94,14 @@ Os casos A1 a A4 são exigidos literalmente pelo enunciado.
 
 A demonstração roda **offline**, com `data/pois.csv` já versionado.
 
-## 7. Checklist final (antes de criar a tag)
+## 7. Checklist final
 
 - [x] Clone limpo em outro computador seguindo só o README: tudo funciona (validado no CI em Ubuntu/Python 3.11).
 - [x] `pytest` passa.
-- [x] Os resultados em `resultados/` correspondem aos números do relatório e dos slides.
+- [x] Os resultados em `resultados/` correspondem aos números do relatório e dos slides individuais de apoio.
 - [x] Não há senhas, caminhos pessoais ou dados brutos grandes no Git.
 - [ ] Os 5 integrantes sabem localizar no código e explicar a função objetivo, a vizinhança, o guloso, a subida de encosta, a têmpera e a interface.
-- [ ] Tag `entrega-05-12-2026` criada e enviada (`git tag entrega-05-12-2026 && git push origin entrega-05-12-2026`).
+- [x] Tag [`entrega-05-12-2026`](https://github.com/marlonmelo12/ia_final/tree/entrega-05-12-2026) publicada no commit avaliado.
 - [ ] Link, commit, nomes e matrículas enviados ao professor.
 
 ## Conferência de 02/12/2026 — Nelson
