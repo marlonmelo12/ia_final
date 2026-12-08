@@ -3,7 +3,7 @@
 | Uso | Biblioteca ou ferramenta |
 |---|---|
 | Consulta e tratamento de pontos do OpenStreetMap | OSMnx, GeoPandas, Shapely e pandas no módulo de dados do PR #13 |
-| Cálculo e representação | Python (`math`, `random`, `dataclasses`). O avaliador, os movimentos e o guloso são implementações do projeto. Os testes da vizinhança também usam NumPy. |
+| Cálculo e representação | Python (`math`, `random`, `dataclasses`). A distância de haversine usa `osmnx.distance.great_circle`, com o raio de `contratos.py`. O avaliador, os movimentos e o guloso são implementações do projeto. Os testes da vizinhança também usam NumPy. |
 | Interface e visualização | Streamlit e pydeck no PR #14. Matplotlib gera os gráficos do experimento. |
 | Histórico | `sqlite3` e `json` da biblioteca padrão do Python |
 | Verificação | pytest, Streamlit AppTest e GitHub Actions |
