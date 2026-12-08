@@ -11,6 +11,8 @@ Viável se não houver repetição, todos os osm_id existirem e tempo(roteiro) <
 import math
 from dataclasses import dataclass
 
+from osmnx.distance import great_circle
+
 from roteiro.contratos import (
     CATEGORIAS,
     DURACAO_VISITA_MIN,
@@ -33,12 +35,9 @@ class Cenario:
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Distância geodésica (esfera de raio RAIO_TERRA_KM) entre dois pontos em graus."""
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = phi2 - phi1
-    dlambda = math.radians(lon2 - lon1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
-    return 2 * RAIO_TERRA_KM * math.asin(math.sqrt(min(1.0, a)))
+    """Distância geodésica (esfera de raio RAIO_TERRA_KM) entre dois pontos em graus,
+    calculada pela fórmula de haversine do OSMnx (osmnx.distance.great_circle)."""
+    return float(great_circle(lat1, lon1, lat2, lon2, earth_radius=RAIO_TERRA_KM * 1000)) / 1000
 
 
 def minutos_de_deslocamento(km: float) -> float:
